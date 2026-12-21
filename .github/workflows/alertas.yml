@@ -28,10 +28,3 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GOOGLE_SHEETS_WEBAPP_URL: ${{ secrets.GOOGLE_SHEETS_WEBAPP_URL }}
         run: python bot_alertas.py
-
-      - name: Guardar historial actualizado de noticias vistas
-        run: |
-          git config --global user.name 'github-actions[bot]'
-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
-          git add enlaces_vistos.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "update: historial de noticias procesadas" && git push)
