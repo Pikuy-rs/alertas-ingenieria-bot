@@ -6,117 +6,108 @@
   <title>Panel de Curaduría Rápida</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    body { user-select: none; -webkit-user-select: none; }
-  </style>
+  <style>body { user-select: none; -webkit-user-select: none; }</style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between p-4">
 
-  <!-- Header -->
   <header class="flex justify-between items-center border-b border-slate-800 pb-3">
     <div>
       <h1 class="font-bold text-sm text-sky-400">Curaduría de Oportunidades</h1>
-      <p class="text-[11px] text-slate-400" id="status-counter">Cargando cola de revisión...</p>
+      <p class="text-[11px] text-slate-400" id="status-counter">Cargando cola...</p>
     </div>
     <button onclick="loadPending()" class="text-xs bg-slate-800 border border-slate-700 px-2.5 py-1 rounded-lg text-slate-300">🔄 Recargar</button>
   </header>
 
-  <!-- Tarjeta Actual -->
   <main class="my-auto py-4" id="main-container">
     <div class="text-center py-12 text-slate-500 text-sm">Cargando pendientes...</div>
   </main>
 
-  <!-- Botones de Acción Gigantes -->
-  <footer class="grid grid-cols-2 gap-3 pt-3 border-t border-slate-800" id="footer-actions">
-    <button onclick="procesarNoticia('Descartado')" class="bg-red-600/20 border border-red-500/40 text-red-400 py-3.5 rounded-xl font-bold text-sm active:scale-95 transition">
-      ❌ DESCARTAR
-    </button>
-    <button onclick="procesarNoticia('Aprobado')" class="bg-emerald-600/20 border border-emerald-500/40 text-emerald-400 py-3.5 rounded-xl font-bold text-sm active:scale-95 transition">
-      🟩 APROBAR
-    </button>
+  <footer class="space-y-2 pt-3 border-t border-slate-800" id="footer-actions">
+    <div class="grid grid-cols-2 gap-2">
+      <button onclick="procesarNoticia('Aprobado', 'Bolsa UTN')" class="bg-emerald-600/20 border border-emerald-500/40 text-emerald-400 py-3 rounded-xl font-bold text-xs active:scale-95 transition">✅ Bolsa UTN</button>
+      <button onclick="procesarNoticia('Aprobado', 'Radar / Contexto')" class="bg-sky-600/20 border border-sky-500/40 text-sky-400 py-3 rounded-xl font-bold text-xs active:scale-95 transition">🧭 Radar / Archivo</button>
+    </div>
+    <div class="grid grid-cols-2 gap-2">
+      <button onclick="procesarNoticia('Para revisar', '')" class="bg-amber-600/20 border border-amber-500/40 text-amber-400 py-3 rounded-xl font-bold text-xs active:scale-95 transition">🔖 Guardar</button>
+      <button onclick="procesarNoticia('Descartado', '')" class="bg-red-600/20 border border-red-500/40 text-red-400 py-3 rounded-xl font-bold text-xs active:scale-95 transition">❌ Descartar</button>
+    </div>
   </footer>
 
   <script>
     const tg = window.Telegram.WebApp;
-    tg.expand(); // Extiende la WebApp a pantalla completa en Telegram
+    tg.expand();
 
     const API_URL = "https://script.google.com/macros/s/AKfycbznDTcyQRqjHnAYAPwsGswZhvKn1CoBgVQlFGcEJZj0mF3poFolAgicTiqa4LYrx_UkBg/exec";
     let pendingList = [];
     let currentIndex = 0;
 
+    function esc(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
     async function loadPending() {
-      document.getElementById('main-container').innerHTML = '<div class="text-center py-12 text-slate-500 text-sm">Buscando noticias...</div>';
+      document.getElementById('main-container').innerHTML = '<div class="text-center py-12 text-slate-500 text-sm">Buscando notas...</div>';
       try {
         const res = await fetch(`${API_URL}?action=obtener_pendientes`);
         pendingList = await res.json();
         currentIndex = 0;
         renderCurrentCard();
       } catch (e) {
-        document.getElementById('main-container').innerHTML = '<div class="text-center text-red-400 text-sm">Error al conectar con la base de datos.</div>';
+        document.getElementById('main-container').innerHTML = '<div class="text-center text-red-400 text-sm">Error conectando con Sheets.</div>';
       }
     }
 
     function renderCurrentCard() {
       const counter = document.getElementById('status-counter');
       const container = document.getElementById('main-container');
+      const footer = document.getElementById('footer-actions');
 
-      if (!pendingList || pendingList.length === 0 || currentIndex >= pendingList.length) {
+      if (!pendingList.length || currentIndex >= pendingList.length) {
         counter.innerText = "Cola vacía";
-        container.innerHTML = `
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center">
-            <p class="text-3xl mb-2">🎉</p>
-            <h2 class="font-bold text-slate-200 text-base mb-1">¡Al día!</h2>
-            <p class="text-xs text-slate-400">No hay más oportunidades pendientes de revisión.</p>
-          </div>
-        `;
-        document.getElementById('footer-actions').classList.add('hidden');
+        container.innerHTML = `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center"><p class="text-3xl mb-2">🎉</p><h2 class="font-bold text-slate-200 text-base">¡Al día!</h2><p class="text-xs text-slate-400 mt-1">Sin pendientes en la cola.</p></div>`;
+        footer.classList.add('hidden');
         return;
       }
 
-      document.getElementById('footer-actions').classList.remove('hidden');
+      footer.classList.remove('hidden');
       const item = pendingList[currentIndex];
-      counter.innerText = `Noticia ${currentIndex + 1} de ${pendingList.length}`;
+      const sinCurar = /\[RSS\]\s*$/i.test(item.borrador || "");
+      const texto = esc((item.borrador || "").replace(/\s*\[RSS\]\s*$/i, "")).replace(/\n/g, "<br>");
+      counter.innerText = `Nota ${currentIndex + 1} de ${pendingList.length} · ID ${item.id_nota || "-"}`;
 
       container.innerHTML = `
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-          <div class="flex justify-between items-center text-[10px]">
-            <span class="font-bold uppercase tracking-wider bg-sky-950 text-sky-400 px-2.5 py-1 rounded border border-sky-800/50">${item.categoria}</span>
-            <span class="text-slate-400">${item.fecha}</span>
+          <div class="flex justify-between items-center gap-2 text-[10px]">
+            <span class="font-bold uppercase bg-sky-950 text-sky-400 px-2 py-0.5 rounded border border-sky-800/50">${esc(item.categoria)}</span>
+            <span class="text-slate-400">${sinCurar ? "RSS crudo" : "Spark listo"} · ${esc(item.fecha)}</span>
           </div>
-
-          <h2 class="font-bold text-slate-100 text-base leading-snug">${item.titulo}</h2>
-          
-          <div class="bg-slate-950 border border-slate-800/80 rounded-xl p-3 text-xs text-slate-300 space-y-2 max-h-48 overflow-y-auto">
-            <p>${item.borrador.replace(/\n/g, '<br>')}</p>
-          </div>
-
-          <div class="pt-2 flex justify-between items-center text-xs">
-            <span class="text-amber-400 font-medium">⏳ Cierra: ${item.fecha_limite}</span>
-            <a href="${item.link}" target="_blank" class="text-sky-400 font-semibold underline">Ver enlace ↗</a>
+          <h2 class="font-bold text-slate-100 text-base leading-snug">${esc(item.titulo)}</h2>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-300 max-h-48 overflow-y-auto">${texto}</div>
+          <div class="pt-1 flex justify-between items-center text-xs">
+            <span class="text-amber-400 font-medium">⏳ ${esc(item.fecha_limite)}</span>
+            <a href="${esc(item.link)}" target="_blank" rel="noopener" class="text-sky-400 font-semibold underline">Abrir fuente ↗</a>
           </div>
         </div>
       `;
     }
 
-    async function procesarNoticia(nuevoEstado) {
+    async function procesarNoticia(estado, destino) {
       if (currentIndex >= pendingList.length) return;
-      
       const item = pendingList[currentIndex];
-      
-      // Pasar a la siguiente visualmente de inmediato (UI optimista)
       currentIndex++;
       renderCurrentCard();
 
-      // Enviar actualización a Sheets en segundo plano
       try {
         await fetch(API_URL, {
           method: 'POST',
           mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'cambiar_estado',
-            row_id: item.row,
-            estado: nuevoEstado
+            id_nota: item.id_nota,
+            estado: estado,
+            destino: destino,
+            publicado: 'No'
           })
         });
       } catch (e) {
