@@ -1,0 +1,22 @@
+name: Enriquecer Notas (Capa Spark)
+
+on:
+  schedule:
+    # Corre 20 minutos después del bot de alertas (cada 2 hs)
+    - cron: '20 */2 * * *'
+  workflow_dispatch:
+
+jobs:
+  enriquecer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - run: pip install requests beautifulsoup4
+      - env:
+          GOOGLE_SHEETS_WEBAPP_URL: ${{ secrets.GOOGLE_SHEETS_WEBAPP_URL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
+        run: python enriquecer_notas.py
