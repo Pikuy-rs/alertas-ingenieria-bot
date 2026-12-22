@@ -71,15 +71,22 @@
 
       footer.classList.remove('hidden');
       const item = pendingList[currentIndex];
-      const sinCurar = /\[RSS\]\s*$/i.test(item.borrador || "");
-      const texto = esc((item.borrador || "").replace(/\s*\[RSS\]\s*$/i, "")).replace(/\n/g, "<br>");
+      const borradorRaw = item.borrador || "";
+      const sinLectura = /\[SIN LECTURA DIRECTA\]\s*$/i.test(borradorRaw);
+      const sinCurar = /\[RSS\]\s*$/i.test(borradorRaw);
+      const etiquetaEstado = sinLectura
+        ? `<span class="text-amber-400 font-semibold">⚠️ Sin lectura directa</span>`
+        : (sinCurar
+            ? `<span class="text-slate-400">RSS crudo</span>`
+            : `<span class="text-emerald-400 font-semibold">Spark listo</span>`);
+      const texto = esc(borradorRaw.replace(/\s*\[(?:RSS|SIN LECTURA DIRECTA)\]\s*$/i, "")).replace(/\n/g, "<br>");
       counter.innerText = `Nota ${currentIndex + 1} de ${pendingList.length} · ID ${item.id_nota || "-"}`;
 
       container.innerHTML = `
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-          <div class="flex justify-between items-center gap-2 text-[10px]">
+          <div class="flex flex-wrap justify-between items-center gap-2 text-[10px]">
             <span class="font-bold uppercase bg-sky-950 text-sky-400 px-2 py-0.5 rounded border border-sky-800/50">${esc(item.categoria)}</span>
-            <span class="text-slate-400">${sinCurar ? "RSS crudo" : "Spark listo"} · ${esc(item.fecha)}</span>
+            <span class="text-slate-400 text-right">${etiquetaEstado} · ${esc(item.fecha)}</span>
           </div>
           <h2 class="font-bold text-slate-100 text-base leading-snug">${esc(item.titulo)}</h2>
           <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-300 max-h-48 overflow-y-auto">${texto}</div>
