@@ -11,22 +11,29 @@
     <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
       <div>
         <h1 class="text-xl font-bold text-sky-400">Portal de Oportunidades</h1>
-        <p class="text-xs text-slate-400">Becas, Pasantías, PPS y Capacitaciones para Ingeniería</p>
+        <p class="text-xs text-slate-400">Becas, Pasantías, PPS, Empleos y Radar para Ingeniería</p>
       </div>
       <input type="text" id="search" placeholder="🔍 Buscar por palabra clave..." class="w-full sm:w-64 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-sky-500">
     </div>
   </header>
 
   <main class="max-w-5xl mx-auto px-4 py-8">
+    <!-- Vistas por destino -->
+    <div id="views" class="flex flex-wrap gap-2 mb-4">
+      <button type="button" onclick="setView('TODOS')" data-view="TODOS" class="view-btn bg-sky-600 text-white px-3.5 py-1.5 rounded-full text-xs font-semibold hover:bg-sky-500 transition">🌐 Todas</button>
+      <button type="button" onclick="setView('Bolsa UTN')" data-view="Bolsa UTN" class="view-btn bg-slate-800 border border-slate-700 text-slate-300 px-3.5 py-1.5 rounded-full text-xs font-semibold hover:bg-slate-700 transition">💼 Bolsa UTN</button>
+      <button type="button" onclick="setView('Radar / Contexto')" data-view="Radar / Contexto" class="view-btn bg-slate-800 border border-slate-700 text-slate-300 px-3.5 py-1.5 rounded-full text-xs font-semibold hover:bg-slate-700 transition">🧭 Radar / Contexto</button>
+    </div>
+
     <!-- Filtros por categoría -->
     <div id="filters" class="flex flex-wrap gap-2 mb-8">
-      <button onclick="filterCategory('TODOS')" class="filter-btn active bg-sky-600 text-white px-3 py-1.5 rounded-full text-xs font-medium hover:bg-sky-500 transition">Todas</button>
-      <button onclick="filterCategory('🎓 BECAS Y POSGRADOS')" class="filter-btn bg-slate-800 text-slate-300 px-3 py-1.5 rounded-full text-xs font-medium hover:bg-slate-700 transition">🎓 Becas</button>
-      <button onclick="filterCategory('💼 PASANTÍAS Y PPS')" class="filter-btn bg-slate-800 text-slate-300 px-3 py-1.5 rounded-full text-xs font-medium hover:bg-slate-700 transition">💼 Pasantías / PPS</button>
-      <button onclick="filterCategory('🛠️ TALLERES Y CURSOS')" class="filter-btn bg-slate-800 text-slate-300 px-3 py-1.5 rounded-full text-xs font-medium hover:bg-slate-700 transition">🛠️ Cursos</button>
-      <button onclick="filterCategory('🏆 CONCURSOS Y HACKATHONS')" class="filter-btn bg-slate-800 text-slate-300 px-3 py-1.5 rounded-full text-xs font-medium hover:bg-slate-700 transition">🏆 Concursos</button>
-      <button onclick="filterCategory('🔍 EMPLEOS Y BÚSQUEDAS')" class="bg-slate-900 border border-slate-800 text-slate-300 px-3.5 py-1.5 rounded-full text-xs font-medium hover:bg-slate-800 transition">🔍 Empleos</button>
-      <button onclick="filterCategory('💡 ECONOMÍA DEL CONOCIMIENTO')" class="bg-slate-900 border border-slate-800 text-slate-300 px-3.5 py-1.5 rounded-full text-xs font-medium hover:bg-slate-800 transition">💡 Economía del Conocimiento</button>
+      <button type="button" onclick="filterCategory('TODOS')" data-cat="TODOS" class="filter-btn bg-slate-100 text-slate-900 px-3 py-1.5 rounded-full text-xs font-medium transition">Todas</button>
+      <button type="button" onclick="filterCategory('🎓 BECAS Y POSGRADOS')" data-cat="🎓 BECAS Y POSGRADOS" class="filter-btn bg-slate-800 text-slate-300 px-3 py-1.5 rounded-full text-xs font-medium hover:bg-slate-700 transition">🎓 Becas</button>
+      <button type="button" onclick="filterCategory('💼 PASANTÍAS Y PPS')" data-cat="💼 PASANTÍAS Y PPS" class="filter-btn bg-slate-800 text-slate-300 px-3 py-1.5 rounded-full text-xs font-medium hover:bg-slate-700 transition">💼 Pasantías / PPS</button>
+      <button type="button" onclick="filterCategory('🛠️ TALLERES Y CURSOS')" data-cat="🛠️ TALLERES Y CURSOS" class="filter-btn bg-slate-800 text-slate-300 px-3 py-1.5 rounded-full text-xs font-medium hover:bg-slate-700 transition">🛠️ Cursos</button>
+      <button type="button" onclick="filterCategory('🏆 CONCURSOS Y HACKATHONS')" data-cat="🏆 CONCURSOS Y HACKATHONS" class="filter-btn bg-slate-800 text-slate-300 px-3 py-1.5 rounded-full text-xs font-medium hover:bg-slate-700 transition">🏆 Concursos</button>
+      <button type="button" onclick="filterCategory('🔍 EMPLEOS Y BÚSQUEDAS')" data-cat="🔍 EMPLEOS Y BÚSQUEDAS" class="filter-btn bg-slate-800 text-slate-300 px-3 py-1.5 rounded-full text-xs font-medium hover:bg-slate-700 transition">🔍 Empleos</button>
+      <button type="button" onclick="filterCategory('💡 ECONOMÍA DEL CONOCIMIENTO')" data-cat="💡 ECONOMÍA DEL CONOCIMIENTO" class="filter-btn bg-slate-800 text-slate-300 px-3 py-1.5 rounded-full text-xs font-medium hover:bg-slate-700 transition">💡 Economía del Conocimiento</button>
     </div>
 
     <!-- Grilla de Tarjetas -->
@@ -36,29 +43,68 @@
   </main>
 
   <script>
-    // Pegá aquí la URL de tu Google Apps Script
     const API_URL = "https://script.google.com/macros/s/AKfycbznDTcyQRqjHnAYAPwsGswZhvKn1CoBgVQlFGcEJZj0mF3poFolAgicTiqa4LYrx_UkBg/exec";
     let allNews = [];
     let currentCategory = 'TODOS';
+    let currentView = 'TODOS';
+
+    function norm(str) {
+      return String(str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
 
     async function loadNews() {
       try {
-        const res = await fetch(API_URL);
-        allNews = await res.json();
+        const res = await fetch(API_URL, { cache: 'no-store' });
+        const data = await res.json();
+        allNews = Array.isArray(data) ? data : [];
         renderCards();
       } catch (e) {
         document.getElementById('cards-container').innerHTML = '<div class="col-span-full text-center text-red-400">Error cargando el boletín en vivo.</div>';
       }
     }
 
+    function updateActiveButtons() {
+      document.querySelectorAll('.view-btn').forEach(btn => {
+        const active = btn.dataset.view === currentView;
+        btn.className = active
+          ? 'view-btn bg-sky-600 text-white px-3.5 py-1.5 rounded-full text-xs font-semibold transition'
+          : 'view-btn bg-slate-800 border border-slate-700 text-slate-300 px-3.5 py-1.5 rounded-full text-xs font-semibold hover:bg-slate-700 transition';
+      });
+
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const active = btn.dataset.cat === currentCategory;
+        btn.className = active
+          ? 'filter-btn bg-slate-100 text-slate-900 px-3 py-1.5 rounded-full text-xs font-medium transition'
+          : 'filter-btn bg-slate-800 text-slate-300 px-3 py-1.5 rounded-full text-xs font-medium hover:bg-slate-700 transition';
+      });
+    }
+
     function renderCards() {
-      const search = document.getElementById('search').value.toLowerCase();
+      updateActiveButtons();
+
+      const search = norm(document.getElementById('search').value);
       const container = document.getElementById('cards-container');
-      
+
       const filtered = allNews.filter(item => {
-        const matchesCat = currentCategory === 'TODOS' || item.categoria === currentCategory;
-        const matchesSearch = item.titulo.toLowerCase().includes(search) || item.borrador.toLowerCase().includes(search);
-        return matchesCat && matchesSearch;
+        const destino = String(item.destino || '').trim() || 'Bolsa UTN';
+        const matchesView = currentView === 'TODOS' || norm(destino) === norm(currentView);
+        const matchesCat = currentCategory === 'TODOS' || norm(item.categoria) === norm(currentCategory);
+        const texto = norm(`${item.titulo || ''} ${item.borrador || ''} ${item.categoria || ''} ${destino}`);
+        const matchesSearch = !search || texto.includes(search);
+        return matchesView && matchesCat && matchesSearch;
       });
 
       if (filtered.length === 0) {
@@ -66,19 +112,39 @@
         return;
       }
 
-      container.innerHTML = filtered.map(item => `
-        <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-5 flex flex-col justify-between hover:border-slate-600 transition">
-          <div>
-            <span class="inline-block text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded bg-slate-700 text-sky-300 mb-3">${item.categoria}</span>
-            <h2 class="font-semibold text-slate-100 text-base mb-2">${item.titulo}</h2>
+      container.innerHTML = filtered.map(item => {
+        const destino = escapeHtml(String(item.destino || '').trim() || 'Bolsa UTN');
+        const categoria = escapeHtml(item.categoria || '📌 NOVEDADES GENERALES');
+        const titulo = escapeHtml(item.titulo || 'Sin título');
+        const link = escapeHtml(item.link || '#');
+        const fechaLim = String(item.fecha_limite || '').trim();
+        const fechaHtml = fechaLim && fechaLim !== 'Sin fecha detectada'
+          ? `<span class="text-[11px] text-amber-400">⏳ ${escapeHtml(fechaLim)}</span>`
+          : '';
+
+        return `
+          <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-5 flex flex-col justify-between hover:border-slate-600 transition">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span class="inline-block text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded bg-slate-700 text-sky-300">${categoria}</span>
+                <span class="inline-block text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-900/80 border border-slate-700 text-slate-300">${destino}</span>
+              </div>
+              <h2 class="font-semibold text-slate-100 text-base mb-2">${titulo}</h2>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-700/40 flex justify-between items-center gap-2">
+              ${fechaHtml}
+              <a href="${link}" target="_blank" rel="noopener" class="text-xs font-semibold text-sky-400 hover:text-sky-300 flex items-center gap-1 ml-auto">
+                Ver Convocatoria Directa ↗
+              </a>
+            </div>
           </div>
-          <div class="mt-4 pt-3 border-t border-slate-700/40 flex justify-between items-center">
-            <a href="${item.link}" target="_blank" rel="noopener" class="text-xs font-semibold text-sky-400 hover:text-sky-300 flex items-center gap-1">
-              Ver Convocatoria Directa ↗
-            </a>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
+    }
+
+    function setView(view) {
+      currentView = view;
+      renderCards();
     }
 
     function filterCategory(cat) {
